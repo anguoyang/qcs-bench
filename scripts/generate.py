@@ -90,14 +90,10 @@ def main():
         "same rules: one measurement protocol, one JSON source of truth, "
         "failures recorded as UNKNOWN, never filled in.",
         "",
-        "## Measurement protocol (v1.0)",
-        "",
-        f"- Devices: {', '.join(d['name'] + ' (' + d['chipset'] + ')' for d in DEVICES.values())}, via Qualcomm AI Hub Workbench cloud devices.",
-        f"- Runtimes: {', '.join(DATA['protocol']['runtimes'])}; precisions: {', '.join(DATA['protocol']['precisions'])}.",
-        f"- {DATA['protocol']['timing']}",
-        f"- {DATA['protocol']['calibration']}",
-        f"- {DATA['protocol']['failures']}",
-        f"- Layer split: {DATA['protocol']['layer_split']}.",
+        "**The evidence:** 39 models across 13 task categories, measured on two "
+        "devices under one protocol. Every cell carries its Workbench job ID; "
+        "a cell that fails is recorded as UNKNOWN with the reason, never "
+        "filled in from another cell.",
         "",
         "## Leaderboard",
         "",
@@ -127,6 +123,24 @@ def main():
         "chip. Most published numbers are the slow path. This repo exists so "
         "you pick the fast one on purpose."
     )
+    md.append("")
+    md.append("## Evaluation requests")
+    md.append("")
+    md.append(
+        "Need a model measured on QCS6490 for your own product, or help "
+        "reproducing a number published here? Evaluation requests: "
+        "https://site-ai-gateway.com/solutions/evaluation/ "
+        "(handled by MicroMotion Labs, https://github.com/micromotion-labs)"
+    )
+    md.append("")
+    md.append("## Measurement protocol (v1.0)")
+    md.append("")
+    md.append(f"- Devices: {', '.join(d['name'] + ' (' + d['chipset'] + ')' for d in DEVICES.values())}, via Qualcomm AI Hub Workbench cloud devices.")
+    md.append(f"- Runtimes: {', '.join(DATA['protocol']['runtimes'])}; precisions: {', '.join(DATA['protocol']['precisions'])}.")
+    md.append(f"- {DATA['protocol']['timing']}")
+    md.append(f"- {DATA['protocol']['calibration']}")
+    md.append(f"- {DATA['protocol']['failures']}")
+    md.append(f"- Layer split: {DATA['protocol']['layer_split']}.")
     md.append("")
     (ROOT / "README.md").write_text("\n".join(md), encoding="utf-8")
     print(f"README.md regenerated from data/leaderboard.json ({len(DATA['entries'])} models)")

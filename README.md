@@ -4,14 +4,7 @@ Public models × Qualcomm silicon, measured the same way every time. Answers two
 
 Sister repo of [rk-bench](https://github.com/anguoyang/rk-bench), same rules: one measurement protocol, one JSON source of truth, failures recorded as UNKNOWN, never filled in.
 
-## Measurement protocol (v1.0)
-
-- Devices: Dragonwing RB3 Gen 2 Vision Kit (QCS6490), Samsung Galaxy S25 (Snapdragon 8 Elite (SM8750)), via Qualcomm AI Hub Workbench cloud devices.
-- Runtimes: tflite, precompiled_qnn_onnx; precisions: float, w8a8.
-- Workbench profile job, ~100 inference runs per cell; latency shown as profile estimate (first/min run) and median over the run list
-- 23 real COCO val2017 images, squash-resized to model input, RGB float32 [0,1]; same set for every quantized model
-- a cell that does not compile or profile is recorded as UNKNOWN with the job id and the failure text, never filled in from another cell
-- Layer split: per-layer compute_unit from the profile JSON (NPU/GPU/CPU).
+**The evidence:** 39 models across 13 task categories, measured on two devices under one protocol. Every cell carries its Workbench job ID; a cell that fails is recorded as UNKNOWN with the reason, never filled in from another cell.
 
 ## Leaderboard
 
@@ -118,6 +111,19 @@ Model card: [huggingface.co/anguoyang/internvl3.5-2b-qcs6490](https://huggingfac
 ## Why the same model can be 27x faster
 
 YOLOv11-N on the RB3 (QCS6490): 134.7 ms with the default TFLite float path, 5.03 ms with w8a8 + precompiled QNN — same model, same chip. Most published numbers are the slow path. This repo exists so you pick the fast one on purpose.
+
+## Evaluation requests
+
+Need a model measured on QCS6490 for your own product, or help reproducing a number published here? Evaluation requests: https://site-ai-gateway.com/solutions/evaluation/ (handled by MicroMotion Labs, https://github.com/micromotion-labs)
+
+## Measurement protocol (v1.0)
+
+- Devices: Dragonwing RB3 Gen 2 Vision Kit (QCS6490), Samsung Galaxy S25 (Snapdragon 8 Elite (SM8750)), via Qualcomm AI Hub Workbench cloud devices.
+- Runtimes: tflite, precompiled_qnn_onnx; precisions: float, w8a8.
+- Workbench profile job, ~100 inference runs per cell; latency shown as profile estimate (first/min run) and median over the run list
+- 23 real COCO val2017 images, squash-resized to model input, RGB float32 [0,1]; same set for every quantized model
+- a cell that does not compile or profile is recorded as UNKNOWN with the job id and the failure text, never filled in from another cell
+- Layer split: per-layer compute_unit from the profile JSON (NPU/GPU/CPU).
 
 ## Related projects
 
