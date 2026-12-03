@@ -142,6 +142,12 @@ def main():
     md.append(f"- {DATA['protocol']['failures']}")
     md.append(f"- Layer split: {DATA['protocol']['layer_split']}.")
     md.append("")
+    md.append("## Related projects")
+    md.append("")
+    md.append("- [rk-bench](https://github.com/anguoyang/rk-bench) — the flagship leaderboard: RK3588 latency table plus the cross-chip GenAI table (RK3588 + QCS6490), failures included")
+    md.append("- [qcs-model-zoo](https://github.com/anguoyang/qcs-model-zoo) — index of every measured model card on Hugging Face")
+    md.append("- [qcs-doctor](https://github.com/anguoyang/qcs-doctor) — pre-flight checks for the Qualcomm AI Hub conversion path, built from these failure records")
+    md.append("")
     (ROOT / "README.md").write_text("\n".join(md), encoding="utf-8")
     print(f"README.md regenerated from data/leaderboard.json ({len(DATA['entries'])} models)")
 

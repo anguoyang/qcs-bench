@@ -16,7 +16,7 @@ Input 1x3x640x640 · COCO mAP —
 |---|---|---|---|---|
 | Dragonwing RB3 Gen 2 Vision Kit | tflite | float | 134.70 ms | 19/343 | — DynamicConv2D falls back to CPU
 | Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | w8a8 | 5.03 ms | 341/341 | — compile jprdr9kkg / profile jgk01dnv5
-| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | w8a16 | — ms | — | — UNKNOWN: compile failed, exit code 14 only (job jp1193rnp)
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | w8a16 | — ms | — | — Root cause confirmed by Qualcomm maintainer (ai-hub-models #364, 2026-11-19): w8a16 compile emitted int16xint16 matmul kernels, which have no kernel on Hexagon v68 (RB3 Gen 2); diagnostic '[4294967295] has incorrect Value 68, expected >= 73'. w8a16 unsupported for this model on RB3 Gen 2; use w8a8 instead. compile job jp1193rnp (bare 'exit code 14' in job result)
 | Dragonwing RB3 Gen 2 Vision Kit | qnn_dlc | float | — ms | — | — UNKNOWN: compose failed on device
 | Samsung Galaxy S25 | tflite | float | 2.94 ms | — | — all NPU
 | Samsung Galaxy S25 | precompiled_qnn_onnx | float | 2.97 ms | — | — all NPU
@@ -72,6 +72,254 @@ Input 1x3x416x416 · COCO mAP 34.4
 | Samsung Galaxy S25 | tflite | w8a8 | 2.42 ms / 2.44 ms | 696/696 | — all NPU; profile jp1m827lp
 | Samsung Galaxy S25 | precompiled_qnn_onnx | w8a8 | 2.30 ms / 2.33 ms | 570/570 | — all NPU; profile jp3rmny3p
 
+### Nomic Embed Text v1 (nomic-ai, Apache-2.0) — text embedding, 512-d
+
+Input 1x128 tokens · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 423.89 ms | — | — First public RB3 measurement (no RB3 entry in upstream perf.yaml 0.66.0). compile jgkkk30ng / profile j5600n0y5. HF card anguoyang/nomic-embed-text-qcs6490
+
+### NetVLAD (VGG16-based, MIT) — image retrieval, 32768-d descriptor
+
+Input 1x3x480x640 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 218.88 ms | — | — First public RB3 measurement (no RB3 entry in upstream perf.yaml 0.66.0). compile j5781q3vp / profile jp426z08g. HF card anguoyang/netvlad-qcs6490
+
+### all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0) — text embedding, 384-d
+
+Input 1x128 tokens · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 39.62 ms | — | — First public RB3 measurement (no RB3 entry in upstream perf.yaml 0.66.0; the RB3 string there is only a supported-devices list entry). compile jp8kdoxzp / profile jgkkwz4yg. HF card anguoyang/minilm-v2-qcs6490
+
+### EfficientNet-Lite4 (Google, Apache-2.0) — image classification, 1000 classes
+
+Input 1x3x300x300 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 28.01 ms | — | — First public RB3 measurement (no RB3 entry in upstream perf.yaml 0.66.0). Breadth-sweep mop-up round after NCHW harness fix. compile jpvn8mdmg / profile jg9qr2mvp. HF card anguoyang/efficientnet-lite4-qcs6490
+
+### DeepLabV3+ MobileNet (MIT) — semantic segmentation
+
+Input 1x3x520x520 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 154.73 ms | — | — compile jpr7rdm0g / profile jp2z1dqrp. Independent fp32-protocol measurement (breadth sweep). Upstream perf.yaml has quantized RB3 entries (w8a8 TFLite 16.8 ms); not directly comparable. HF card anguoyang/deeplabv3-plus-mobilenet-qcs6490
+
+### Depth Anything V2 (MIT) — monocular depth estimation
+
+Input 1x3x518x518 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 1589.58 ms | — | — compile jp2z1d8rp / profile jpyyl2e8p. Independent fp32-protocol measurement (breadth sweep). Upstream perf.yaml has RB3 entries for other precisions/runtimes (fastest 85.6 ms); not directly comparable. HF card anguoyang/depth-anything-v2-qcs6490
+
+### MoveNet (Apache-2.0) — single-pose estimation, 17 keypoints
+
+Input 1x3x192x192 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 17.73 ms | — | — compile j5ml7lx9g / profile jgnw4wvqg. Independent fp32-protocol measurement (breadth sweep). Upstream perf.yaml has quantized RB3 entries. HF card anguoyang/movenet-qcs6490
+
+### SESR-M5 (BSD-3-Clause) — 4x super-resolution
+
+Input 1x3x128x128 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 40.36 ms | — | — compile j5wrkrwmp / profile jg9qrq08p. Independent fp32-protocol measurement (breadth sweep). Upstream perf.yaml has quantized RB3 entries. HF card anguoyang/sesr-m5-qcs6490
+
+### TrOCR (MIT) — OCR, handwritten text recognition (encoder-decoder)
+
+Input 1x3x384x384 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 476.15 ms | — | — compile jgkk1kqvg / profile j5qdndreg. First public RB3 measurement (no RB3 entry in upstream perf.yaml 0.66.0). HF card anguoyang/trocr-qcs6490
+
+### PoseNet MobileNet (Apache-2.0) — pose estimation, 17 keypoints
+
+Input 1x3x513x257 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 22.98 ms | — | — Independent fp32-protocol measurement (breadth sweep mop-up). Upstream perf.yaml has quantized RB3 entries. compile j5qdjn6og / profile jglqjd4mp. HF card anguoyang/posenet-mobilenet-qcs6490
+
+### QuickSRNet Medium (BSD-3-Clause) — 4x super-resolution
+
+Input 1x3x128x128 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 12.93 ms | — | — Independent fp32-protocol measurement (breadth sweep mop-up). Upstream perf.yaml has quantized RB3 entries. compile j5qdjnreg / profile jglqjd22p. HF card anguoyang/quicksrnet-medium-qcs6490
+
+### Real-ESRGAN x4plus (BSD-3-Clause) — 4x super-resolution (GAN)
+
+Input 1x3x128x128 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 1639.81 ms | — | — Independent fp32-protocol measurement (breadth sweep mop-up). Upstream perf.yaml has quantized RB3 entries. compile jgkkj13vg / profile j560kxnn5. HF card anguoyang/real-esrgan-x4plus-qcs6490
+
+### SegFormer Base (Apache-2.0) — semantic segmentation, 150 classes
+
+Input 1x3x512x512 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 97.60 ms | — | — Independent fp32-protocol measurement (breadth sweep mop-up). Upstream perf.yaml has quantized RB3 entries. compile j578qmvqp / profile j5mlj7vyg. HF card anguoyang/segformer-base-qcs6490
+
+### OpenAI CLIP ViT-B/32 (MIT) — multimodal retrieval (image-text)
+
+Input 1x3x224x224 + 1x5x77 tokens · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 964.06 ms | — | — Independent fp32-protocol measurement (breadth sweep mop-up). Upstream perf.yaml has an RB3 entry. compile jg9qv1nwp / profile jgdmw91rg. HF card anguoyang/openai-clip-qcs6490
+
+### EasyOCR (Apache-2.0) — OCR, scene-text detection + recognition (combined graph)
+
+Input 1x3x608x800 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 515.11 ms | — | — compile j57839o9p / profile jp4203e1g. Independent measurement under uniform fp32 protocol; upstream perf.yaml has per-component RB3 entries (W8A8 TFLite: detector 52.9 ms NPU, recognizer 159.1 ms all-CPU), not directly comparable. HF card anguoyang/easyocr-qcs6490
+
+### MiDaS (MIT) — monocular depth estimation (small)
+
+Input 1x3x256x256 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 36.57 ms | — | — compile jpx8kxd35 / profile j5m1n8dd5. Independent measurement under uniform fp32 protocol; upstream perf.yaml has RB3 entries under W8A8 (3.9-4.3 ms by runtime), not directly comparable. HF card anguoyang/midas-qcs6490
+
+### SigLIP2 image encoder (Google, Apache-2.0) — image-text retrieval, 768-d image embedding
+
+Input 1x3x224x224 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 476.96 ms | — | — Independent measurement under uniform fp32 protocol (image encoder only). Upstream perf.yaml 0.66.0 has an RB3 entry for the image encoder under W8A16 (18.5 ms, ONNX runtime), not directly comparable. compile jp084jjn5 / profile jp3ln97np. HF card anguoyang/siglip2-qcs6490
+
+### MobileNetV3-Small (pytorch/vision, BSD-3-Clause) — image classification, 1000 classes
+
+Input 1x3x224x224 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 3.74 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jgnd04orp / profile jp1k29v2g. HF card anguoyang/mobilenet-v3-small-qcs6490
+
+### DenseNet-121 (pytorch/vision, BSD-3-Clause) — image classification, 1000 classes
+
+Input 1x3x224x224 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 38.41 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jprm4r8eg / profile jgl90d6lg. HF card anguoyang/densenet121-qcs6490
+
+### Cross-view Transformers CVT (MIT) — BEV map-view semantic segmentation, 6-camera input
+
+Input 6 cameras 1x3x224x480 + intrinsics/extrinsics · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 1404.23 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jgl90dqmg / profile jpe0rqnvg. HF card anguoyang/cvt-qcs6490
+
+### DETR-ResNet50 (Facebook, Apache-2.0) — end-to-end object detection, 100 queries
+
+Input 1x3x640x640 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 414.87 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jp2q72m4p / profile jp8d3l7x5. HF card anguoyang/detr-resnet50-qcs6490
+
+### DDRNet-23-slim (MIT) — real-time semantic segmentation, 19 classes (Cityscapes)
+
+Input 1x3x1024x2048 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 219.79 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jgl90j08g / profile jpvy1j1jp. HF card anguoyang/ddrnet23-slim-qcs6490
+
+### ESRGAN (Apache-2.0) — 4x super-resolution
+
+Input 1x3x128x128 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 1638.12 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile j5693kq05 / profile jp3l4yqlp. HF card anguoyang/esrgan-qcs6490
+
+### Depth Anything V3 (Apache-2.0) — monocular depth estimation
+
+Input 1x3x518x518 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 1709.09 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jp8dw7mq5 / profile j5qx92rep. HF card anguoyang/depth-anything-v3-qcs6490
+
+### RepViT (Apache-2.0) — image classification, 1000 classes
+
+Input 1x3x224x224 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 36.28 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jgdy7v2lg / profile jp46jw1l5. HF card anguoyang/repvit-qcs6490
+
+### MediaPipe Hand Detection (Google, Apache-2.0) — palm detector, front-end of the hand pose pipeline
+
+Input 1x3x256x256 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 26.89 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jp08ek095 / profile jp8dw8yk5. HF card anguoyang/mediapipe-hand-qcs6490
+
+### ConvNeXt V2 Base (Meta, Apache-2.0)
+
+Input 1x3x224x224 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 125.44 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jpvy9qzmp / profile jpe0lo40g. HF card anguoyang/convnext-v2-base-qcs6490
+
+### D-FINE (Apache-2.0) — real-time object detector
+
+Input 1x3x640x640 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 214.34 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile j571729l5 / profile jpx8d9x15. HF card anguoyang/dfine-qcs6490
+
+### ELECTRA BERT Base Discriminator, Google (Apache-2.0)
+
+Input 1x384 tokens + mask · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 983.88 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jgdyznmrg / profile j5w01wrmp. HF card anguoyang/electra-bert-base-discrim-google-qcs6490
+
+### YamNet (Google, MIT) — audio event classification
+
+Input 1x1x96x64 log-mel · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 2.18 ms | — | — Independent RB3 measurement under a uniform fp32 protocol. Upstream perf.yaml lists RB3 entries (0.505-0.713 ms, TFLite/QNN-DLC paths); different runtime path, not directly comparable. compile jgkw973yg / profile j5qxme37p. HF card anguoyang/yamnet-qcs6490
+
+### MobileSAM image encoder (Apache-2.0) — exported graph is the image-encoder part
+
+Input 1x3x1024x1024 · COCO mAP —
+
+| Device | Runtime | Precision | Latency (estimate / median) | NPU layers |
+|---|---|---|---|---|
+| Dragonwing RB3 Gen 2 Vision Kit | precompiled_qnn_onnx | float | 1482.19 ms | — | — First public RB3 measurement (no RB3 Gen 2 entry in upstream perf.yaml 0.66.0). compile jgkw97yog / profile j5qxme2mp. HF card anguoyang/mobilesam-qcs6490
+
 ## GenAI — LLMs on device
 
 Tokens per second measured on real devices via Qualcomm AI Hub Workbench profile jobs. Runtime labels the execution path (genie = QNN/Genie context binary; geniex_llamacpp = GGUF via llama.cpp) — they are different stacks and are never merged into one number.
@@ -106,7 +354,7 @@ Model card: [huggingface.co/anguoyang/internvl3.5-2b-qcs6490](https://huggingfac
 
 | Device | Runtime | Prefill (tok/s) | Decode (tok/s) | TTFT (ms) |
 |---|---|---|---|---|
-| Dragonwing RB3 Gen 2 Vision Kit | genie | UNKNOWN | UNKNOWN | UNKNOWN | ([job](https://workbench.aihub.qualcomm.com/jobs/jp42392vg/)) — MEASURED 2026-11-16 on real RB3 Gen 2 silicon, per-graph AI Hub profiles (estimated_inference_time), w4a16, context 512, manual API chain. Text backbone = 4 parts x 2 graphs. Prompt ar128 (us per 128 tok): part2 68,980 (job jp42392vg), part3 69,011 (jp1m66z8p), part4 36,122 (jgj8qql15). Decode ar1 (us per tok): part2 20,224 (jp423ymqg), part3 20,300 (jp3r6z6xp), part4 22,291 (jp0x6ov0p). PART 1 (layers 0-8) AND THE VISION ENCODER COULD NOT BE PROFILED: all 9 compiles succeed, but on-device QnnModel_composeGraphsFromDlc fails with MODEL_GRAPH_ERROR for part1 both graphs (5 attempts) and the vision encoder (3 attempts); linking the text graphs fails naming FP32 tensor '/model/model/layers.2/mlp/down_proj/Conv_bias' as not supported by the targeted device. Recompiling part1 with -O1 instead of -O0 (job jp1m6kvnp) does not change the compose failure - defect localized to the vendor AOT asset (fp16mix), not the compile options. Full-model prefill/decode therefore UNKNOWN; measured parts 2-4 alone sum to prompt 174,113 us and decode 62,815 us/tok. First public QCS6490 attempt for this VLM.
+| Dragonwing RB3 Gen 2 Vision Kit | genie | UNKNOWN | UNKNOWN | UNKNOWN | ([job](https://workbench.aihub.qualcomm.com/jobs/jp42392vg/)) — MEASURED 2026-11-16 on real RB3 Gen 2 silicon, per-graph AI Hub profiles (estimated_inference_time), w4a16, context 512, manual API chain. Text backbone = 4 parts x 2 graphs. Prompt ar128 (us per 128 tok): part2 68,980 (job jp42392vg), part3 69,011 (jp1m66z8p), part4 36,122 (jgj8qql15). Decode ar1 (us per tok): part2 20,224 (jp423ymqg), part3 20,300 (jp3r6z6xp), part4 22,291 (jp0x6ov0p). PART 1 (layers 0-8) AND THE VISION ENCODER COULD NOT BE PROFILED: all 9 compiles succeed, but on-device QnnModel_composeGraphsFromDlc fails with MODEL_GRAPH_ERROR for part1 both graphs (5 attempts) and the vision encoder (3 attempts); linking the text graphs fails naming FP32 tensor '/model/model/layers.2/mlp/down_proj/Conv_bias' as not supported by the targeted device. Recompiling part1 with -O1 instead of -O0 (job jp1m6kvnp) does not change the compose failure, ruling out compile options. Maintainer clarification (qualcomm/ai-hub-models #369, 2026-11-16): the FP32 layer is intentional, kept in floating point to improve output quality; RB3 Gen 2 only supports integer math and was never a supported device for this model - an intentional mixed-precision design incompatible with the RB3 integer-only path, not an asset defect. Full-model prefill/decode therefore UNKNOWN; measured parts 2-4 alone sum to prompt 174,113 us and decode 62,815 us/tok. First public QCS6490 attempt for this VLM.
 
 ## Why the same model can be 27x faster
 
